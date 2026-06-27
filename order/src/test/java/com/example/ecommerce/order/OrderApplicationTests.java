@@ -1,10 +1,10 @@
-package com.ecommerce.Product;
+package com.example.ecommerce.order;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class ProductApplicationTests {
+class OrderApplicationTests {
 
 	@Test
 	void contextLoads() {
