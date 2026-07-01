@@ -1,7 +1,11 @@
 package com.example.ecommerce.order.services;
 
 
+import com.example.ecommerce.order.clents.ProductServiceClient;
+import com.example.ecommerce.order.clents.UserServiceClient;
 import com.example.ecommerce.order.dtos.CartItemRequest;
+import com.example.ecommerce.order.dtos.ProductResponse;
+import com.example.ecommerce.order.dtos.UserResponse;
 import com.example.ecommerce.order.model.CartItem;
 import com.example.ecommerce.order.repositories.CartItemRepository;
 import jakarta.transaction.Transactional;
@@ -16,8 +20,8 @@ import java.util.List;
 @Transactional
 public class CartService {
     private final CartItemRepository cartItemRepository;
-//    private final ProductServiceClient productServiceClient;
-//    private final UserServiceClient userServiceClient;
+    private final ProductServiceClient productServiceClient;
+    private final UserServiceClient userServiceClient;
     int attempt = 0;
 
 //        @CircuitBreaker(name = "productService", fallbackMethod = "addToCartFallBack")
@@ -54,21 +58,21 @@ public class CartService {
 
     public boolean addToCart(String userId, CartItemRequest request) {
 
-//        // Fetch product details from Product Service
-//        ProductResponse productResponse = productServiceClient.getProductDetails(request.getProductId());
-//
-//        // Validate product availability and stock
-//        if (productResponse == null || productResponse.getStockQuantity() < request.getQuantity()) {
-//            return false;
-//        }
-//
-//        // Fetch user details from User Service
-//        UserResponse userResponse = userServiceClient.getUserDetails(userId);
-//
-//        // Validate user existence
-//        if (userResponse == null) {
-//            return false;
-//        }
+        // Fetch product details from Product Service
+        ProductResponse productResponse = productServiceClient.getProductDetails(request.getProductId());
+
+        // Validate product availability and stock
+        if (productResponse == null || productResponse.getStockQuantity() < request.getQuantity()) {
+            return false;
+        }
+
+        // Fetch user details from User Service
+        UserResponse userResponse = userServiceClient.getUserDetails(userId);
+
+        // Validate user existence
+        if (userResponse.getId() == null) {
+            return false;
+        }
 
         // Check if the product already exists in the user's cart
         CartItem existingCartItem =

@@ -1,8 +1,10 @@
 package com.example.ecommerce.order.services;
 
 
+import com.example.ecommerce.order.clents.UserServiceClient;
 import com.example.ecommerce.order.dtos.OrderItemDTO;
 import com.example.ecommerce.order.dtos.OrderResponse;
+import com.example.ecommerce.order.dtos.UserResponse;
 import com.example.ecommerce.order.model.CartItem;
 import com.example.ecommerce.order.model.Order;
 import com.example.ecommerce.order.model.OrderItem;
@@ -22,6 +24,7 @@ import java.util.stream.Collectors;
 public class OrderService {
     private final CartService cartService;
     private final OrderRepository orderRepository;
+    private final UserServiceClient userServiceClient;
     //private final StreamBridge streamBridge;
 
     public Optional<OrderResponse> createOrder(String userId) {
@@ -30,13 +33,13 @@ public class OrderService {
         if (cartItems.isEmpty()) {
             return Optional.empty();
         }
-//        // Validate for user
-//
-//        Optional<User> userOptional = userRepository.findById(Long.valueOf(userId));
-//        if (userOptional.isEmpty()) {
-//            return Optional.empty();
-//        }
-//        User user = userOptional.get();
+        // Validate for user
+
+        Optional<UserResponse> userOptional = Optional.ofNullable(userServiceClient.getUserDetails(String.valueOf(Long.valueOf(userId))));
+        if (userOptional.isEmpty()) {
+            return Optional.empty();
+        }
+        //User user = userOptional.get();
 
         // Calculate total price
         BigDecimal totalPrice = cartItems.stream()
@@ -77,6 +80,17 @@ public class OrderService {
 //        streamBridge.send("createOrder-out-0", event);
 
         return Optional.of(mapToOrderResponse(savedOrder));
+    }
+
+    public boolean deleteOrderById(String id)
+    {
+        Order orderItem = orderRepository.findById(Long.valueOf(id)).get();
+
+        if (orderItem != null){
+            orderRepository.delete(orderItem);
+            return true;
+        }
+        return false;
     }
 
     private List<OrderItemDTO> mapToOrderItemDTOs(List<OrderItem> items) {
